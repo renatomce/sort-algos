@@ -197,7 +197,7 @@ const Header: Component = () => {
         <select
           class='dropdown'
           name='algorithm'
-          onChange={(e) => setAlgorithm((e.target as HTMLInputElement).value)}
+          onChange={(e) => setAlgorithm(e.target.value)}
         >
           <option value='bubble'>Bubble</option>
           <option value='insertion'>Insertion</option>
