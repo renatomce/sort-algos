@@ -15,6 +15,7 @@ function heapify(a: number[], length: number, i: number) {
 }
 
 export default function heapSort(arr: number[]) {
+  snapshots = [];
   let length = arr.length;
   let i = Math.floor(length / 2 - 1);
   let k = length - 1;

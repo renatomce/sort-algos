@@ -91,9 +91,14 @@ const onStart = () => {
       snapshots = [];
   }
 
+  // Already sorted: there are no steps to show.
+  if (snapshots.length === 0) {
+    setRunning(false);
+    return;
+  }
+
   timerId = setInterval(() => {
     setArr(snapshots[currentIndex]);
-    if (currentIndex !== 0) setArr(snapshots[currentIndex - 1]);
     ++currentIndex;
     if (!running()) {
       clearInterval(timerId);

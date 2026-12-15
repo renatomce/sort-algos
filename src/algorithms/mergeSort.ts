@@ -46,6 +46,7 @@ function executeMerge(arr: number[], low: number, high: number): void {
 }
 
 export default function mergeSort(arr: number[]): number[][] {
+  snapshots = [];
   originalLength = arr.length;
   executeMerge(arr, 0, originalLength);
   return snapshots;
