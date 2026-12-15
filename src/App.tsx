@@ -54,7 +54,17 @@ const speedMap: { [key: number]: number } = {
 let currentIndex = 0;
 let snapshots: number[][] = [];
 let snapshotsAlgorithm = "";
+let startArr: number[] = [];
 let timerId: number;
+
+// Insertion and merge sort overwrite bars while moving them, so some steps show
+// one value twice and lack another. All values are different in a complete step.
+const lastCompleteStep = () => {
+  for (let i = currentIndex - 1; i >= 0; i--) {
+    if (new Set(snapshots[i]).size === snapshots[i].length) return snapshots[i];
+  }
+  return startArr;
+};
 
 const onReset = () => {
   setRunning(false);
@@ -75,18 +85,16 @@ const onStart = () => {
   const selectedAlgorithm = algorithm();
   const selectedSpeed = speed();
 
-  // After a pause, carry on with the same steps. A paused frame can be missing
-  // a value that is being moved, so it can't simply be sorted again. New bars or
-  // another algorithm need new steps.
-  const resuming =
-    currentIndex > 0 &&
-    arr() === snapshots[currentIndex - 1] &&
-    selectedAlgorithm === snapshotsAlgorithm;
+  // After a pause, carry on with the same steps. New bars or another algorithm
+  // need new steps.
+  const paused = currentIndex > 0 && arr() === snapshots[currentIndex - 1];
 
-  if (!resuming) {
+  if (!paused || selectedAlgorithm !== snapshotsAlgorithm) {
+    startArr = paused ? lastCompleteStep() : arr();
+    setArr(startArr);
     currentIndex = 0;
     snapshotsAlgorithm = selectedAlgorithm;
-    const currentArr = arr().slice(); // the sorts modify their input
+    const currentArr = startArr.slice(); // the sorts modify their input
 
     switch (selectedAlgorithm) {
       case "bubble":
