@@ -52,7 +52,8 @@ const speedMap: { [key: number]: number } = {
 };
 
 let currentIndex = 0;
-let snapshots: number[][];
+let snapshots: number[][] = [];
+let snapshotsAlgorithm = "";
 let timerId: number;
 
 const onReset = () => {
@@ -65,30 +66,44 @@ const onReset = () => {
 
 const onPause = () => {
   setRunning(false);
+  clearInterval(timerId);
 };
 
 const onStart = () => {
   setRunning(true);
 
   const selectedAlgorithm = algorithm();
-  const currentArr = arr();
   const selectedSpeed = speed();
 
-  switch (selectedAlgorithm) {
-    case "bubble":
-      snapshots = bubbleSort(currentArr);
-      break;
-    case "heap":
-      snapshots = heapSort(currentArr);
-      break;
-    case "insertion":
-      snapshots = insertionSort(currentArr);
-      break;
-    case "merge":
-      snapshots = mergeSort(currentArr);
-      break;
-    default:
-      snapshots = [];
+  // After a pause, carry on with the same steps. A paused frame can be missing
+  // a value that is being moved, so it can't simply be sorted again. New bars or
+  // another algorithm need new steps.
+  const resuming =
+    currentIndex > 0 &&
+    arr() === snapshots[currentIndex - 1] &&
+    selectedAlgorithm === snapshotsAlgorithm;
+
+  if (!resuming) {
+    currentIndex = 0;
+    snapshotsAlgorithm = selectedAlgorithm;
+    const currentArr = arr().slice(); // the sorts modify their input
+
+    switch (selectedAlgorithm) {
+      case "bubble":
+        snapshots = bubbleSort(currentArr);
+        break;
+      case "heap":
+        snapshots = heapSort(currentArr);
+        break;
+      case "insertion":
+        snapshots = insertionSort(currentArr);
+        break;
+      case "merge":
+        snapshots = mergeSort(currentArr);
+        break;
+      default:
+        snapshots = [];
+    }
   }
 
   // Already sorted: there are no steps to show.
